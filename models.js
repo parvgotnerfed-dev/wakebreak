@@ -1,12 +1,12 @@
 import * as T from './assets/three.js'
-import {boats,tau,R} from './sim.js'
+import {boats,tau,R} from './sim.js?v=2'
 export const V=T.Vector3,Col=T.Color,Group=T.Group;
 export function object(parent,geometry,material,x=0,y=0,z=0){
  let o=new T.Mesh(geometry,material);o.position.set(x,y,z);parent.add(o);return o
 }
 const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,18,12);
 const mesh=(parent,g,c,x,y,z)=>object(parent,g,{color:new Col(c)},x,y,z)
-function box(p,c,x,y,z,w,h,l){let m=mesh(p,cube,x,y,z);m.scale.set(w,h,l);return m}
+function box(p,c,x,y,z,w,h,l){let m=mesh(p,cube,c,x,y,z);m.scale.set(w,h,l);return m}
 function oval(p,c,x,y,z,w,h,l){let m=mesh(p,sphere,c,x,y,z);m.scale.set(w,h,l);return m}
 function cyl(p,c,x,y,z,r,h,b=r,n=16){return mesh(p,new T.CylinderGeometry(r,b,h,n),c,x,y,z)}
 function triangles(points){

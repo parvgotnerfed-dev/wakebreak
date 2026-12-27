@@ -16,7 +16,7 @@ One-on-one speedboat duels on a coastal course. Sink the other boat or hold more
 
 The camera follows the line between the boats. The green chevron marks your bow and the green dot on the radar marks your position. The cannon tracks out to 115 metres. Let it cool between bursts. The dashed circle predicts your bomb's landing point. Change speed or turn out of the red impact ring before it closes. Mines arm after a short delay and only damage the opposing boat.
 
-Phones play in landscape. Use the fullscreen prompt when supported by your browser. If orientation lock is unavailable, turn the phone sideways. The game requires a WebGL-capable browser.
+Phones play in landscape. Use the fullscreen prompt when supported by your browser. If orientation lock is unavailable, turn the phone sideways. WebGL2 enables reflections and full scene lighting. A lighter software renderer keeps the game playable where WebGL2 is unavailable.
 
 ## Friend rooms
 

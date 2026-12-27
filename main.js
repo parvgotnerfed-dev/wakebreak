@@ -1,7 +1,7 @@
-import {state,step,bot,DT,angle,dist,lead,boats,clamp,timers,idle,helm,R,tau} from './sim.js'
-import {Arena} from './view.js'
-import {sound} from './audio.js'
-import {Room,Prediction,code} from './net.js'
+import {state,step,bot,DT,angle,dist,lead,boats,clamp,timers,idle,helm,R,tau} from './sim.js?v=2'
+import {Arena} from './view.js?v=2'
+import {sound} from './audio.js?v=2'
+import {Room,Prediction,code} from './net.js?v=2'
 const $=id=>document.getElementById(id);
 const icons={
  garage:'M2 21V8l10-5 10 5v13M6 21V10h12v11M6 14h12M6 18h12',
@@ -43,7 +43,7 @@ function soundIcon(){
  $('audio').innerHTML=icon(sound.muted?'mute':'sound');$('audio').ariaLabel=sound.muted?'Enable sound':'Mute sound'
 }
 function audio(){sound.muted=!sound.muted;localStorage.wbMute=+sound.muted;soundIcon();if($('toggle'))$('toggle').innerHTML=sound.muted?'Sound off':'Sound on'}
-function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Fullscreen is unavailable in this browser.'));else toast('Use Add to Home Screen for fullscreen.')}
+function full(){if(document.fullscreenElement)document.exitFullscreen();else if(phone())landscape();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>toast('Fullscreen is unavailable in this browser.'));else toast('Use Add to Home Screen for fullscreen.')}
 // Request fullscreen from a user gesture. Orientation lock is available only
 // on some platforms, so gate both the countdown and the network clock too.
 const gate=document.createElement('div');gate.id='orient';gate.hidden=true;document.body.append(gate);
@@ -133,7 +133,7 @@ function ready(){
 function launchRoom(){if(remoteGate){toast("Waiting for your friend to rotate their phone.");return}let pair=[boat,other];round++;room.send({k:'start',round,pair,night});start(pair)}
 function receive(m){
  if(!room)return;
- if(m.k==='gate'){remoteGate=!!m.value;lastTick=now();return}
+ if(m.k==='gate'){remoteGate=!!m.value;lastTick=now();if(!remoteGate&&retheirs&&remine&&room.host)launchRoom();return}
  if(m.k==='hello'&&room.host&&mode==='lobby'&&Number.isInteger(m.index)&&boats[m.index]){
   other=m.index;room.send({k:'setup',night,index:boat});ready()
  }else if(m.k==='setup'&&!room.host&&mode==='lobby'&&boats[m.index]){
@@ -303,7 +303,13 @@ function loop(ms){
  requestAnimationFrame(loop);
  if(mode==='garage'){view.render(world,dt);return}
  if(mode!=='game'||paused||blocked)return;
- if(remoteGate){$('callout').textContent='Waiting for rival';return}
+ if(remoteGate){sound.update(null,0,0,false);$('callout').textContent='Waiting for rival';return}
  run(dt);view.render(world,dt);markers();sound.update(world,me,view.yaw,!paused)
 }
+// A browser may suspend animation callbacks while the other tab has focus.
+setInterval(()=>{
+ if(document.hidden&&room?.local&&mode==='game'&&!paused&&!blocked&&!remoteGate){
+   let t=now(),delta=Math.min(1.2,(t-lastTick)*.001);lastTick=t;run(delta)
+ }
+},100);
 if(join)friends();else home();requestAnimationFrame(loop)

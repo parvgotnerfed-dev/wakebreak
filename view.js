@@ -1,13 +1,14 @@
+import {Soft} from './soft.js?v=2'
 import * as T from './assets/three.js'
-import {sea} from './ocean.js'
-import {V,Col,craft,shores,object} from './models.js'
-import {PI,tau,angle,dist,clamp,lead} from './sim.js'
+import {sea} from './ocean.js?v=2'
+import {V,Col,craft,shores,object} from './models.js?v=2'
+import {PI,tau,angle,dist,clamp,lead} from './sim.js?v=2'
 const rand=Math.random,sin=Math.sin,cos=Math.cos;
 export class Arena{
  constructor(canvas){
-  const gpu=this.gpu=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  const gpu=this.gpu=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})?new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'}):new Soft(canvas);
   this.cam=new T.PerspectiveCamera(50,1,.3,930);let scene=this.scene=new T.Scene();
-  this.sea=sea(scene,gpu);this.coast=shores(scene);
+  this.sea=gpu instanceof Soft?{u:{blast:{value:new V()},ships:{value:new T.Vector4()}},draw:(_,t)=>gpu.draw(this,t)}:sea(scene,gpu);this.coast=gpu instanceof Soft?()=>{}:shores(scene);
   this.sun=new T.DirectionalLight(0xffefd4,2.55);this.sun.position.set(8,10,-5);
   this.hemi=new T.HemisphereLight(0xdff5ff,0x498399,1.47);
   this.flash=new T.PointLight(0xff7224,0,35,1.65);
@@ -138,17 +139,17 @@ export class Arena{
  camera(a,b,dt){
   let d=dist(a,b),cam=this.cam,portrait=cam.aspect<1;
   if(this.show){
-   let ang=this.yaw+sin(this.phase*.45)*.25,range=portrait?19:12.6;
-   cam.position.set(sin(ang)*range,portrait?6.4:5.19,-cos(ang)*range);
-   cam.lookAt(0,portrait?-.62:-.12,0);return
+   let ang=this.yaw+sin(this.phase*.45)*.25,range=portrait?17:11.2;
+   cam.position.set(sin(ang)*range,portrait?5.4:3.42,-cos(ang)*range);
+   cam.lookAt(0,portrait?-.62:.52,0);return
   }
   let target=Math.atan2(b.x-a.x,a.z-b.z);
   let delta=angle(target-this.yaw);
   // Slow the orbit during a crossing. Lift the lens until both hulls fit again.
   this.yaw+=clamp(delta*(1-Math.exp(-dt*(d>21?4.9:2.5))),-dt*2.65,dt*2.65);
   let x=sin(this.yaw),z=-cos(this.yaw),f=clamp(1-d/48,0,1),side=Math.abs(sin(delta)),behind=Math.max(0,-cos(delta)),
-   arm=(portrait?16:14)+side*d*(portrait?.72:.08)+d*behind*.56+f*1.6,
-   alt=8.28+f*8.6+side*d*(portrait?.61:.16)+behind*d*.73;
+   arm=(portrait?16:15)+side*d*(portrait?.72:.08)+d*behind*.56+f*1.6,
+   alt=7.85+f*7.3+side*d*(portrait?.61:.16)+behind*d*.73;
   const pos=cam.position;
   pos.set(a.x-x*arm,alt,a.z-z*arm);
   let da=new V(a.x,1,a.z).sub(pos).normalize(),db=new V(b.x,1,b.z).sub(pos).normalize();

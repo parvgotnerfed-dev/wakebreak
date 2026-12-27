@@ -6,7 +6,7 @@ export const boats=[
  {name:'Valkyrie',num:'38',color:0xff5536,paint:0x303440,type:'Hydrojet',speed:23,yaw:2.65,acc:20},
  {name:'Tempest',num:'64',color:0xc693ff,paint:0x48368e,type:'Trimaran',speed:26,yaw:2.05,acc:18}
 ];
-export const timers={bomb:5.8,mine:5.2,boost:5.8,gun:.21};
+export const timers={bomb:5.8,mine:5.2,boost:5.8,gun:.24};
 export const idle=()=>({turn:0,gas:0,gun:false,bomb:false,mine:false,boost:false});
 export function helm(i={}){
  return {turn:clamp(+i.turn||0,-1,1),gas:clamp(+i.gas||0,-1,1),gun:!!i.gun,bomb:!!i.bomb,mine:!!i.mine,boost:!!i.boost}
@@ -34,7 +34,7 @@ export function drive(b,i,dt){
   b.a=angle(b.a+Math.sign(angle(Math.atan2(-nx,nz)-b.a)||1)*Math.min(.9,u*.046));
  }
  for(const k of ['run','boost','bomb','mine','gun','ram','flash','hit'])b[k]=Math.max(0,b[k]-dt);
- b.heat=Math.max(0,b.heat-dt*(b.hot?.43:.255));if(b.heat<=.17)b.hot=false;
+ b.heat=Math.max(0,b.heat-dt*(b.hot?.31:.23));if(b.heat<=.17)b.hot=false;
 }
 function hurt(w,i,n,k){
  const b=w.ships[i],att=w.ships[1-i];b.hp=Math.max(0,b.hp-n);b.hit=.25;att.hits++;
@@ -53,9 +53,9 @@ function weapons(w,b,e,i,input){
   const aim=lead(b,e,k),a=Math.atan2(aim.x-b.x,b.z-aim.z),id=++w.id;
   let o={k,id,i,x:b.x,z:b.z,t:0};b[k]=timers[k];b.shots++;
   if(k==='gun'){
-   let h=a+(Math.random()-.5)*(.017+b.heat*.041+Math.abs(b.yaw)*.011);
+   let h=a+(Math.random()-.5)*(.024+b.heat*.073+Math.abs(b.yaw)*.011);
    Object.assign(o,{vx:Math.sin(h)*131,vz:-Math.cos(h)*131,life:.94});
-   b.heat=clamp(b.heat+.129,0,1);if(b.heat>.995)b.hot=true;b.flash=.086;
+   b.heat=clamp(b.heat+.149,0,1);if(b.heat>.995)b.hot=true;b.flash=.086;
   }else if(k==='bomb'){
    Object.assign(o,{x0:b.x,z0:b.z,tx:aim.x,tz:aim.z,life:aim.t})
   }else{
@@ -99,12 +99,12 @@ export function step(w,inputs,dt=DT){
    // Oriented hull hitbox, including bow and stern.
    const x=o.x-e.x,z=o.z-e.z,c=Math.cos(e.a),s=Math.sin(e.a);
    if(((x*c+z*s)/2.08)**2+((x*s-z*c)/4.75)**2<=1){
-    hurt(w,ix,2,o.k);remove=true
+    hurt(w,ix,dist(w.ships[o.i],e)<35?2:1,o.k);remove=true
    }else if(end||Math.hypot(o.x,o.z)>R+4){emit(w,'splash',o.x,o.z,ix);remove=true}
   }else if(o.k==='bomb'&&end){
-   emit(w,'blast',o.x,o.z,o.i);if(range<13.5)hurt(w,ix,Math.round(23-1.08*range),o.k)
+   emit(w,'blast',o.x,o.z,o.i);if(range<13.5)hurt(w,ix,Math.round(21-1.03*range),o.k)
   }else if(o.k==='mine'&&o.t>.62&&range<7.1){
-   emit(w,'blast',o.x,o.z,o.i);hurt(w,ix,30,o.k);remove=true
+   emit(w,'blast',o.x,o.z,o.i);hurt(w,ix,25,o.k);remove=true
   }
   if(remove)w.objects.splice(j,1)
  }

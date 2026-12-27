@@ -1,4 +1,4 @@
-import {drive,angle,animateShot,DT,clamp} from './sim.js'
+import {drive,angle,animateShot,DT,clamp} from './sim.js?v=2'
 const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function code(){return Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>chars[n%32]).join('')}
 const id=key=>'wakebreak-v1-'+key;
@@ -46,7 +46,7 @@ export class Room{
   p.on('disconnected',()=>{if(!this.closed&&!this.live&&!p.destroyed){try{p.reconnect()}catch{this.fail('Room expired. Please try again.')}}});
   p.on('error',e=>{
    if(this.live||this.closed)return;
-   if(host&&e.type==='network'&&this.channel){this.notice('local');return}
+   if(host&&e.type!=='unavailable-id'&&this.channel){clearTimeout(this.timer);this.notice('local');return}
    this.fail(e.type==='peer-unavailable'?'Room not found. Check the code and try again.':e.type==='unavailable-id'?'Code taken. Create another room.':'Connection failed. Check your network and retry.')
   })
  }
