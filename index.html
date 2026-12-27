@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wakebreak • Speedboat Duels</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06151e">
+<link rel="preload" href="assets/5.woff" as="font" type="font/woff" crossorigin>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/peer.js"></script>
+<script type="module" src="main.js"></script>
+</head>
+<body data-mode="home">
+<div id="cover"></div>
+<canvas id="ocean"></canvas>
+<div id="tint"></div>
+<nav>
+ <button id="garage" data-go="garage" class="glass"><i data-icon="garage"></i>Garage</button>
+ <button id="audio" class="glass square" aria-label="Mute sound"><i data-icon="sound"></i></button>
+ <button id="full" class="glass square" aria-label="Toggle fullscreen"><i data-icon="full"></i></button>
+</nav>
+<main id="home">
+ <div class="brand glass" aria-label="Wakebreak"><span>WAKE<b>BREAK</b></span></div>
+ <button class="play lime" data-go="solo"><i data-icon="bot"></i>Play vs AI<i data-icon="next"></i></button>
+ <button class="play glass" data-go="friends"><i data-icon="users"></i>Multiplayer<i data-icon="next"></i></button>
+</main>
+<div id="overlay" hidden><section id="panel" class="glass"></section></div>
+<section id="dock" hidden>
+ <button class="glass square" id="gback" aria-label="Return"><i data-icon="back"></i></button>
+ <div id="selector" class="glass">
+ <button id="prev" class="square" aria-label="Previous boat"><i data-icon="back"></i></button>
+ <div id="details"></div>
+ <button id="next" class="square" aria-label="Next boat"><i data-icon="next"></i></button>
+ <button class="lime" id="equip">Equip</button></div>
+</section>
+<section id="hud" hidden>
+ <div id="hitflash"></div>
+ <div id="score" class="glass">
+ <div class="hp"><div>You <strong id="myNum"></strong></div><em><s id="myHp"></s></em></div>
+ <div id="timer"></div>
+ <div class="hp rival"><div><strong id="theirNum"></strong><span id="opponent">Rival</span></div><em><s id="theirHp"></s></em></div>
+ </div>
+ <button class="glass square" id="pause" aria-label="Match menu"><i data-icon="pause"></i></button>
+ <div id="mark"><u></u><span id="range"></span></div><div id="bow"></div>
+ <div id="aim"></div><div id="damage"></div>
+ <div id="callout" class="glass"></div>
+ <div id="instruments" class="glass"><canvas width="204" height="204" id="radar"></canvas><div id="speed"></div></div>
+ <div id="stick"><div id="thumb"></div></div>
+ <div id="weapons"></div>
+ <div id="steer" class="glass"><span>W A S D</span> Steer</div>
+</section>
+<div id="toast" role="status" class="glass" hidden></div>
+</body>
+</html>
