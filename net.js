@@ -1,4 +1,4 @@
-import {drive,angle,animateShot,DT,clamp} from './sim.js?v=2'
+import {drive,angle,animateShot,DT,clamp} from './sim.js?v=3'
 const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function code(){return Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>chars[n%32]).join('')}
 const id=key=>'wakebreak-v1-'+key;
@@ -14,8 +14,11 @@ export class Room{
     if(m.from===this.local)this.input(m.p)
    }
   }
-  if(host)this.connect();
-  else{this.channel?.postMessage({from:this.token,host,p:{k:'hello',index}});this.delay=setTimeout(()=>{if(!this.live)this.connect()},240)}
+  this.tryLocal=()=>{
+   if(!host&&!this.live&&!this.closed)this.channel?.postMessage({from:this.token,host,p:{k:'hello',index}})
+  };
+  if(!host)this.delay=setTimeout(this.tryLocal,5200);
+  this.connect();
   this.pulse=setInterval(()=>{
    if(!this.live)return;
    if(performance.now()-this.last>16000){this.fail('Connection lost. Create a fresh room to reconnect.');return}
@@ -47,10 +50,15 @@ export class Room{
   p.on('error',e=>{
    if(this.live||this.closed)return;
    if(host&&e.type!=='unavailable-id'&&this.channel){clearTimeout(this.timer);this.notice('local');return}
+   if(!host&&this.channel){
+    this.tryLocal();
+    clearTimeout(this.timer);
+    this.timer=setTimeout(()=>{if(!this.live)this.fail(e.type==='peer-unavailable'?'Room not found. Check the code and try again.':'Connection failed. Check your network and retry.')},650);return
+   }
    this.fail(e.type==='peer-unavailable'?'Room not found. Check the code and try again.':e.type==='unavailable-id'?'Code taken. Create another room.':'Connection failed. Check your network and retry.')
   })
  }
- attach(){clearTimeout(this.timer);this.last=performance.now();this.live=true;this.notice('connected')}
+ attach(){clearTimeout(this.timer);clearTimeout(this.delay);this.last=performance.now();this.live=true;this.notice('connected')}
  input(m){
   if(!m||!this.live||this.closed)return;this.last=performance.now();
   if(m.k==='ping'){this.send({k:'pong',stamp:m.stamp});return}

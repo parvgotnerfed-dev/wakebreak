@@ -1,6 +1,6 @@
 import * as T from './assets/three.js'
-import {R,tau} from './sim.js?v=2'
-import {object,V,Col} from './models.js?v=2'
+import {R,tau} from './sim.js?v=3'
+import {object,V,Col} from './models.js?v=3'
 const skyCode=`
  uniform sampler2D photo;
  uniform float night;

@@ -1,8 +1,8 @@
-import {Soft} from './soft.js?v=2'
+import {Soft} from './soft.js?v=3'
 import * as T from './assets/three.js'
-import {sea} from './ocean.js?v=2'
-import {V,Col,craft,shores,object} from './models.js?v=2'
-import {PI,tau,angle,dist,clamp,lead} from './sim.js?v=2'
+import {sea} from './ocean.js?v=3'
+import {V,Col,craft,shores,object} from './models.js?v=3'
+import {PI,tau,angle,dist,clamp,lead} from './sim.js?v=3'
 const rand=Math.random,sin=Math.sin,cos=Math.cos;
 export class Arena{
  constructor(canvas){

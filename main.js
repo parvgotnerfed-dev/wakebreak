@@ -1,7 +1,7 @@
-import {state,step,bot,DT,angle,dist,lead,boats,clamp,timers,idle,helm,R,tau} from './sim.js?v=2'
-import {Arena} from './view.js?v=2'
-import {sound} from './audio.js?v=2'
-import {Room,Prediction,code} from './net.js?v=2'
+import {state,step,bot,DT,angle,dist,lead,boats,clamp,timers,idle,helm,R,tau} from './sim.js?v=3'
+import {Arena} from './view.js?v=3'
+import {sound} from './audio.js?v=3'
+import {Room,Prediction,code} from './net.js?v=3'
 const $=id=>document.getElementById(id);
 const icons={
  garage:'M2 21V8l10-5 10 5v13M6 21V10h12v11M6 14h12M6 18h12',
@@ -25,7 +25,7 @@ const icons={
 const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>',icon=k=>'<i>'+svg(k)+'</i>';
 document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=svg(i.dataset.icon));
 const mobile=()=>matchMedia('(pointer:coarse),(max-width:760px)').matches;
-let mode,view,world,me=0,ai,level=1,night=localStorage.wbNight==='1',boat=Number(localStorage.wbBoat)||0,preview=boat,previous,room,other,roomKey='',round=0,remine=false,retheirs=false,pred,ack,remote,paused=false,transit=false,toastTimer,elapsed=0,accum=0,sinceSend=0,lastInput=0,lastTick=performance.now(),ending=0,lastCount=-1,hitUntil=0,flashText='',latched={},sticks=null,zoom=false;
+let mode,view,world,me=0,ai,level=1,night=localStorage.wbNight==='1',boat=Number(localStorage.wbBoat)||0,preview=boat,previous,room,other,roomKey='',round=0,remine=false,retheirs=false,pred,ack,remote,paused=false,toastTimer,accum=0,sinceSend=0,lastInput=0,lastTick=performance.now(),ending=0,lastCount=-1,hitUntil=0,latched={},sticks=null;
 let now=()=>performance.now(),keys=new Set(),touch=new Map(),join=new URLSearchParams(location.search).get('room')?.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||'';
 if(!boats[boat])boat=0;
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
@@ -117,7 +117,7 @@ async function copy(v){
 }
 function connect(host){
  if(!init())return;
- other=null;screen('lobby');roomKey=host?code():join;
+ round=0;remine=retheirs=false;other=null;screen('lobby');roomKey=host?code():join;
  panel(host?'Private room':'Joining room',host?'<button id="room">'+roomKey+icon('copy')+'</button><button id="invite">'+icon('link')+'Copy invite link</button><div class="tile" id="status">Opening room…</div>':'<div id="status" class="tile">Connecting to '+roomKey+'…</div>',friends);
  if(host){$('room').onclick=()=>copy(roomKey);$('invite').onclick=()=>copy(location.origin+location.pathname+'?room='+roomKey)}
  room=new Room(roomKey,host,boat,receive,s=>{
@@ -175,10 +175,10 @@ document.addEventListener('click',e=>{
  }
 })
 function start(pair){
- reset();screen('game');sound.init();
+ paused=false;reset();screen('game');sound.init();
  checkGate();
  me=room&&!room.host?1:0;remine=retheirs=paused=false;
- world=state(...pair);ai=bot(level);pred=new Prediction();ack=0;remote=idle();elapsed=accum=ending=sinceSend=0;
+ world=state(...pair);ai=bot(level);pred=new Prediction();ack=0;remote=idle();accum=ending=sinceSend=0;
  view.set(world,me,night);$('opponent').textContent=room?'Rival':['Easy','Medium','Hard'][level];
  $('damage').hidden=true;hitUntil=0;lastCount=-1;lastTick=now();
 }
@@ -196,7 +196,7 @@ function pause(){
  if(mode!=='game'||world.winner!==null)return;
  if(!$('overlay').hidden){$('overlay').hidden=true;paused=false;checkGate();lastTick=now();return}
  reset();paused=!room;
- panel(room?'Match live':'Paused',tips()+'<div class="row"><button id="toggle">'+(sound.muted?'Sound off':'Sound on')+'</button><button id="expand">Fullscreen</button></div><button class="lime half" id="resume">Resume</button><button class="half" data-go="home">Leave match</button>',pause);
+ panel(room?'Match live':'Paused',(room?'<div class="tile">'+(room.local?'Local connection':'Direct connection')+(room.ping?' · '+Math.round(room.ping)+' ms':'')+'</div>':'')+tips()+'<div class="row"><button id="toggle">'+(sound.muted?'Sound off':'Sound on')+'</button><button id="expand">Fullscreen</button></div><button class="lime half" id="resume">Resume</button><button class="half" data-go="home">Leave match</button>',pause);
  $('toggle').onclick=audio;$('expand').onclick=full;$('resume').onclick=pause
 }
 $('pause').onclick=pause;
@@ -280,13 +280,13 @@ function updateHUD(u){
  for(let [p,s] of [['my',b],['their',e]]){$(p+'Hp').style.width=s.hp+'%';$(p+'Num').textContent=s.hp}
  let count=Math.ceil(-t);
  if(count>=0&&count!==lastCount){sound.hit(count===0?'go':'count');lastCount=count}
- $('callout').textContent=t<0?count:t<.72?'GO':world.winner!==null?'':d>115?'Close the gap':b.hot?'Cooling':'';
+ $('callout').textContent=t<0?count:t<.52?'GO':'';
  $('hitflash').style.opacity=view.impact*2.2;
  for(let [k,[name]] of Object.entries(actions)){
   let el=$(k),n=b[k],cool=k==='gun'?b.hot:n>0;
   el.classList.toggle('cool',cool);el.classList.toggle('held',!!u[k]&&!cool);el.classList.toggle('hot',k==='gun'&&cool);
   el.style.setProperty('--level',(k==='gun'?b.heat:n/timers[k])*100+'%');
-  el.querySelector('span').textContent=cool?k==='gun'?'Cool':n.toFixed(1)+'s':name
+  el.querySelector('span').textContent=cool?k==='gun'?'Cooling':n.toFixed(1)+'s':k==='gun'&&d>115?'Too far':name
  }
  radar(b,e)
 }
@@ -308,7 +308,7 @@ function loop(ms){
 }
 // A browser may suspend animation callbacks while the other tab has focus.
 setInterval(()=>{
- if(document.hidden&&room?.local&&mode==='game'&&!paused&&!blocked&&!remoteGate){
+ if(document.hidden&&room?.live&&mode==='game'&&!paused&&!blocked&&!remoteGate){
    let t=now(),delta=Math.min(1.2,(t-lastTick)*.001);lastTick=t;run(delta)
  }
 },100);

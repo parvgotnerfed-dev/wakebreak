@@ -1,5 +1,5 @@
 import * as T from './assets/three.js'
-import {boats,tau,R} from './sim.js?v=2'
+import {boats,tau,R} from './sim.js?v=3'
 export const V=T.Vector3,Col=T.Color,Group=T.Group;
 export function object(parent,geometry,material,x=0,y=0,z=0){
  let o=new T.Mesh(geometry,material);o.position.set(x,y,z);parent.add(o);return o

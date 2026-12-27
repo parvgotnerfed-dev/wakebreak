@@ -1,7 +1,7 @@
 // Software rasterizer for browsers where WebGL is unavailable. Uses the same
 // camera, hull triangles, physics, projectile list and particle simulation.
 import {Matrix4,Vector3} from './assets/three.js'
-import {R,tau,clamp} from './sim.js?v=2'
+import {R,tau,clamp} from './sim.js?v=3'
 const sin=Math.sin,cos=Math.cos;
 function surface(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 export class Soft{
@@ -15,9 +15,9 @@ export class Soft{
    for(let y=0;y<256;y++)for(let x=0;x<256;x++)this.noise[(y<<8)|x]+=sin(x*Math.round(cos(a)*f*256/tau)*tau/256+y*Math.round(sin(a)*f*256/tau)*tau/256+j)/(j+6)*.41
   }
  }
- setPixelRatio(r){this.r=Math.min(1,r)}
+ setPixelRatio(r){this.r=Math.min(1,Math.max(.76,r))}
  setSize(w,h){
-  let r=this.r*Math.min(1,1100/w);
+  let r=this.r*Math.min(1,1340/w);
   this.w=this.domElement.width=Math.round(w*r);this.h=this.domElement.height=Math.round(h*r);
   this.bg.width=this.w>>1;this.bg.height=this.h>>1;
   this.px=this.low.createImageData(this.bg.width,this.bg.height);
@@ -75,7 +75,7 @@ export class Soft{
     let a=i*2.399,p=this.project(170*sin(a),1,-170*cos(a));
     if(p[2]<0||p[0]<0||p[0]>this.w)continue;
     let x=p[0],y=p[1],s=focal/p[2];
-    if(i%89===0){
+    if(i%67===0){
      for(let k=0;k<6;k++){c.fillStyle=k%2?'#d15a39':'#ebecda';c.fillRect(x-1.6*s,y-2.7*s*(k+1),3.2*s,2.7*s)}
      c.fillStyle='#ffdf89';c.fillRect(x-2*s,y-18*s,4*s,2*s)
     }else{
@@ -111,6 +111,7 @@ export class Soft{
     let l=(.60+.45*Math.max(0,nx*.45+ny*.78-nz*.41)+.19*ny)*(night?.65:1),shine=Math.pow(Math.max(0,.47*nx+.87*ny+.16*nz),12)*58;
     if(j===2){l=1.16;shine=0}
     if(j===1){shine=6+Math.max(0,nz*66+ny*73);l=.81}
+    if(j===0&&c[i]>.6&&c[i+1]>.65){l*=.79;shine*=.21}
     let channel=k=>Math.min(255,Math.round(Math.sqrt(c[i+k])*255*l+shine*(night?.45:1)+k*5));
     let color=0xff000000|(channel(2)<<16)|(channel(1)<<8)|channel(0);
     let ax=(y2-y)/det,ay=(x-x2)/det,bx=(y-y1)/det,by=(x1-x)/det;
